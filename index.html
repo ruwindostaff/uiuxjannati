@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jannati Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --emerald:#1A4A3A;--emerald-mid:#2D6B52;--emerald-light:#3D8B6A;--emerald-pale:#EAF5F0;
+  --gold:#C8A96E;--gold-light:#F0E4C4;--gold-dark:#8B6914;
+  --sidebar-bg:#0F2A1F;--sidebar-w:264px;
+  --white:#FFFFFF;--gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+  --gray-400:#9CA3AF;--gray-600:#4B5563;--gray-800:#1F2937;
+  --danger:#EF4444;--warning:#F59E0B;--success:#10B981;--info:#3B82F6;
+  --radius:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+  --shadow-md:0 4px 24px rgba(0,0,0,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-logo{padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:flex-start}
+.sidebar-section{padding:16px 10px 6px}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.22);text-transform:uppercase;padding:0 8px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;transition:all .2s;margin-bottom:1px;color:rgba(255,255,255,.52);font-size:12.5px;font-weight:500;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:linear-gradient(135deg,rgba(200,169,110,.18),rgba(200,169,110,.08));color:var(--gold);border:1px solid rgba(200,169,110,.2)}
+.nav-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:14px;flex-shrink:0}
+.nav-item.active .nav-icon{background:rgba(200,169,110,.15)}
+.nav-badge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:700;padding:1px 7px;border-radius:100px;min-width:20px;text-align:center}
+.nav-badge.gold{background:var(--gold);color:var(--sidebar-bg)}
+.nav-sub{padding-left:18px}
+.nav-sub .nav-item{font-size:12px;padding:7px 10px}
+.sidebar-bottom{margin-top:auto;padding:12px 10px;border-top:1px solid rgba(255,255,255,.06)}
+.admin-profile{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;cursor:pointer;transition:all .2s}
+.admin-profile:hover{background:rgba(255,255,255,.05)}
+.admin-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--emerald-light),var(--emerald));border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:'Cinzel',serif;font-size:13px;font-weight:700;flex-shrink:0}
+.admin-info{flex:1}.admin-info h4{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);line-height:1.2}
+.admin-info span{font-size:10px;color:rgba(255,255,255,.35)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);height:62px;display:flex;align-items:center;padding:0 24px;gap:14px;border-bottom:1px solid var(--gray-200);position:sticky;top:0;z-index:50;box-shadow:0 1px 0 var(--gray-200)}
+.topbar-title{font-size:15px;font-weight:700;color:var(--gray-800);flex:1}
+.topbar-search{display:flex;align-items:center;gap:8px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:8px;padding:7px 12px;width:240px;transition:all .2s}
+.topbar-search:focus-within{border-color:var(--emerald-light);background:white;box-shadow:0 0 0 3px rgba(61,139,106,.08)}
+.topbar-search input{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--gray-800);outline:none;width:100%}
+.topbar-search input::placeholder{color:var(--gray-400)}
+.topbar-icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--gray-200);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative;transition:all .2s}
+.topbar-icon-btn:hover{background:var(--gray-100)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid white}
+.content{padding:24px;flex:1}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.page-header-left h1{font-size:21px;font-weight:800;color:var(--gray-800)}
+.page-header-left p{font-size:13px;color:var(--gray-400);margin-top:3px}
+.breadcrumb{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray-400);margin-bottom:4px}
+.breadcrumb span{color:var(--emerald);font-weight:600}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}
+.stats-row-5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-200);transition:all .3s;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.green::before{background:linear-gradient(90deg,var(--emerald),var(--emerald-light))}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold-dark),var(--gold))}
+.stat-card.blue::before{background:linear-gradient(90deg,#1D4ED8,#3B82F6)}
+.stat-card.red::before{background:linear-gradient(90deg,#B91C1C,#EF4444)}
+.stat-card.purple::before{background:linear-gradient(90deg,#6D28D9,#8B5CF6)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.stat-card.green .stat-icon{background:var(--emerald-pale)}
+.stat-card.gold .stat-icon{background:var(--gold-light)}
+.stat-card.blue .stat-icon{background:#EFF6FF}
+.stat-card.red .stat-icon{background:#FEF2F2}
+.stat-card.purple .stat-icon{background:#F5F3FF}
+.stat-trend{font-size:11px;font-weight:700;padding:3px 8px;border-radius:100px;display:flex;align-items:center;gap:3px}
+.stat-trend.up{background:#DCFCE7;color:#15803D}
+.stat-trend.down{background:#FEE2E2;color:#B91C1C}
+.stat-num{font-size:26px;font-weight:800;color:var(--gray-800);line-height:1;margin-bottom:4px}
+.stat-label{font-size:11.5px;color:var(--gray-400);font-weight:500}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:24px}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin-bottom:24px}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.card:last-child{margin-bottom:0}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:var(--gray-800)}
+.card-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+.card-body{padding:20px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--gray-50);padding:9px 14px;font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid var(--gray-200)}
+tbody td{padding:13px 14px;font-size:13px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--gray-50)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-green{background:#DCFCE7;color:#15803D}
+.badge-gold{background:var(--gold-light);color:var(--gold-dark)}
+.badge-blue{background:#DBEAFE;color:#1D4ED8}
+.badge-red{background:#FEE2E2;color:#B91C1C}
+.badge-gray{background:var(--gray-100);color:var(--gray-600)}
+.badge-orange{background:#FEF3C7;color:#92400E}
+.badge-purple{background:#F5F3FF;color:#6D28D9}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));color:white}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:white}
+.btn-gold:hover{opacity:.9}
+.btn-outline{background:white;border:1px solid var(--gray-200);color:var(--gray-600)}
+.btn-outline:hover{border-color:var(--emerald-light);color:var(--emerald)}
+.btn-danger{background:#FEF2F2;color:var(--danger);border:1px solid #FCA5A5}
+.btn-danger:hover{background:#FEE2E2}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:5px;letter-spacing:.3px}
+.form-control{width:100%;padding:9px 12px;border:1px solid var(--gray-200);border-radius:8px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--gray-800);background:white;transition:all .2s;outline:none}
+.form-control:focus{border-color:var(--emerald-light);box-shadow:0 0 0 3px rgba(61,139,106,.1)}
+textarea.form-control{resize:vertical;min-height:90px}
+select.form-control{cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.input-icon-wrap{position:relative}
+.input-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px}
+.input-icon-wrap .form-control{padding-left:36px}
+
+/* TOGGLE */
+.toggle{position:relative;width:38px;height:21px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--gray-200);border-radius:100px;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;background:white;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--emerald-light)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(17px)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--gray-100);border-radius:8px;padding:4px;margin-bottom:20px}
+.tab{flex:1;text-align:center;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--gray-400)}
+.tab.active{background:white;color:var(--emerald);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* PROGRESS */
+.progress-item{margin-bottom:14px}
+.progress-header{display:flex;justify-content:space-between;margin-bottom:5px}
+.progress-name{font-size:13px;font-weight:500}
+.progress-val{font-size:13px;font-weight:700;color:var(--emerald)}
+.progress-bar{height:6px;background:var(--gray-100);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--emerald),var(--emerald-light))}
+
+/* CHART BARS */
+.chart-bars{display:flex;align-items:flex-end;gap:7px;height:90px;padding-bottom:4px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--emerald-light),var(--emerald));transition:all .5s;min-height:4px}
+.chart-bar.gold{background:linear-gradient(180deg,var(--gold),var(--gold-dark))}
+.chart-label{font-size:10px;color:var(--gray-400);font-weight:500}
+
+/* ACTIVITY */
+.activity-list{display:flex;flex-direction:column}
+.activity-item{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--gray-100)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:1px}
+.activity-content{flex:1}
+.activity-text{font-size:13px;color:var(--gray-800);line-height:1.5}
+.activity-text strong{color:var(--emerald)}
+.activity-time{font-size:11px;color:var(--gray-400);margin-top:2px}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--gray-200);border-radius:10px;padding:30px 20px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:var(--emerald-light);background:var(--emerald-pale)}
+.upload-icon{font-size:32px;margin-bottom:8px}
+.upload-text{font-size:13px;color:var(--gray-400)}
+.upload-text strong{color:var(--emerald)}
+
+/* HIRARKI TREE */
+.tree{padding:8px 0}
+.tree-node{position:relative;padding-left:28px;margin-bottom:4px}
+.tree-node::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:1px;background:var(--gray-200)}
+.tree-node:last-child::before{height:18px}
+.tree-node::after{content:'';position:absolute;left:10px;top:18px;width:14px;height:1px;background:var(--gray-200)}
+.tree-root{padding-left:0!important}
+.tree-root::before,.tree-root::after{display:none}
+.tree-item{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:var(--white);border:1px solid var(--gray-200);border-radius:8px;font-size:12.5px;cursor:pointer;transition:all .2s;width:calc(100% - 4px)}
+.tree-item:hover{border-color:var(--emerald-light);background:var(--emerald-pale)}
+.tree-item.level-0{border-color:var(--gold);background:var(--gold-light)}
+.tree-item.level-1{border-color:var(--emerald-light);background:var(--emerald-pale)}
+.tree-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0}
+.tree-avatar.gold-av{background:linear-gradient(135deg,var(--gold),var(--gold-dark))}
+.tree-info{flex:1}
+.tree-name{font-weight:700;color:var(--gray-800);font-size:12px}
+.tree-meta{font-size:10px;color:var(--gray-400)}
+.tree-children{margin-top:4px}
+
+/* BANNER SLIDER */
+.banner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.banner-item{border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;transition:all .2s}
+.banner-item:hover{box-shadow:var(--shadow-md)}
+.banner-preview{height:130px;background-size:cover;background-position:center;position:relative}
+.banner-order{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px}
+.banner-status{position:absolute;top:8px;right:8px}
+.banner-info{padding:12px}
+.banner-title-text{font-size:12.5px;font-weight:600;color:var(--gray-800);margin-bottom:3px}
+.banner-meta-text{font-size:10px;color:var(--gray-400);margin-bottom:10px}
+.banner-actions{display:flex;gap:6px;align-items:center}
+
+/* KEBERANGKATAN CARD */
+.depart-card{background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));border-radius:12px;padding:20px;color:white;position:relative;overflow:hidden;margin-bottom:14px}
+.depart-card::after{content:'🕋';position:absolute;right:-10px;bottom:-10px;font-size:80px;opacity:.08}
+.depart-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.depart-date{font-size:12px;opacity:.7;margin-bottom:14px}
+.depart-info{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.depart-info-item label{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:2px}
+.depart-info-item span{font-size:13px;font-weight:700}
+
+/* UJROH CARD */
+.ujroh-summary{background:linear-gradient(135deg,var(--gold-dark),var(--gold));border-radius:12px;padding:22px;color:white;text-align:center;margin-bottom:16px}
+.ujroh-num{font-size:36px;font-weight:800;line-height:1}
+.ujroh-label{font-size:12px;opacity:.8;margin-top:4px;letter-spacing:1px;text-transform:uppercase}
+.ujroh-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ujroh-item{background:rgba(255,255,255,.15);border-radius:8px;padding:12px;text-align:center}
+.ujroh-item .val{font-size:16px;font-weight:800}
+.ujroh-item .lbl{font-size:10px;opacity:.75}
+
+/* LOGIN */
+#page-login{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--sidebar-bg) 0%,var(--emerald) 100%);position:fixed;inset:0;z-index:999}
+.login-card{background:white;border-radius:20px;padding:0;width:420px;box-shadow:0 32px 80px rgba(0,0,0,.25);overflow:hidden}
+.login-logo{background:var(--emerald);padding:28px 44px 22px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.login-body{padding:32px 44px 40px}
+.login-title{font-size:19px;font-weight:800;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--gray-400);margin-bottom:22px}
+.login-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all .3s;margin-top:6px}
+.login-btn:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,74,58,.3)}
+
+/* MODAL OVERLAY */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:16px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-400);line-height:1}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--gray-100);display:flex;justify-content:flex-end;gap:10px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--emerald);color:white;padding:13px 18px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(26,74,58,.3);z-index:9999;transform:translateY(80px);opacity:0;transition:all .4s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--gray-100);margin:16px 0}
+
+/* ROLE BADGE */
+.role-super{background:#FDF2F8;color:#9D174D;border:1px solid #FBCFE8;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700}
+.role-agen{background:var(--emerald-pale);color:var(--emerald);border:1px solid rgba(61,139,106,.3);padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700}
+.role-subagen{background:var(--gold-light);color:var(--gold-dark);border:1px solid rgba(200,169,110,.4);padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700}
+
+@media(max-width:1200px){.stats-row,.stats-row-5{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-2-1,.grid-1-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="page-login">
+  <div class="login-card">
+    <div class="login-logo">
+      <img id="loginLogo" src="" alt="Jannati" style="width:180px;height:auto;object-fit:contain;">
+      <p style="font-size:10px;color:rgba(255,255,255,.5);letter-spacing:3px;margin-top:10px;">PANEL ADMIN</p>
+    </div>
+    <div class="login-body">
+      <h2 class="login-title">Selamat Datang 👋</h2>
+      <p class="login-sub">Masuk ke panel admin Jannati Travel</p>
+      <div class="form-group">
+        <label class="form-label">Email / Username</label>
+        <div class="input-icon-wrap"><span class="input-icon">👤</span><input class="form-control" type="text" value="admin@jannatitravel.co.id"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrap"><span class="input-icon">🔒</span><input class="form-control" type="password" value="password"></div>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Masuk ke Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <img id="sidebarLogo" src="" alt="Jannati" style="width:130px;height:auto;object-fit:contain;filter:brightness(0) invert(1);">
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Utama</div>
+    <a class="nav-item active" onclick="showPage('dashboard',this)"><div class="nav-icon">📊</div>Dashboard</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Afiliasi</div>
+    <a class="nav-item" onclick="showPage('afiliasi',this)"><div class="nav-icon">🤝</div>Manajemen Afiliasi<span class="nav-badge gold">42</span></a>
+    <a class="nav-item" onclick="showPage('hirarki',this)"><div class="nav-icon">🌿</div>Hirarki Keagenan</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Jamaah</div>
+    <a class="nav-item" onclick="showPage('jamaah',this)"><div class="nav-icon">👥</div>Manajemen Jamaah</a>
+    <a class="nav-item" onclick="showPage('keberangkatan',this)"><div class="nav-icon">✈️</div>Info Keberangkatan</a>
+    <a class="nav-item" onclick="showPage('pendaftaran',this)"><div class="nav-icon">📋</div>Pendaftaran<span class="nav-badge">5</span></a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Konten</div>
+    <a class="nav-item" onclick="showPage('banner',this)"><div class="nav-icon">🖼️</div>Banner / Slider</a>
+    <a class="nav-item" onclick="showPage('produk',this)"><div class="nav-icon">📦</div>Produk</a>
+    <a class="nav-item" onclick="showPage('gallery',this)"><div class="nav-icon">🖼</div>Gallery</a>
+    <a class="nav-item" onclick="showPage('artikel',this)"><div class="nav-icon">📝</div>Artikel</a>
+    <a class="nav-item" onclick="showPage('testimoni',this)"><div class="nav-icon">⭐</div>Testimoni<span class="nav-badge">2</span></a>
+    <a class="nav-item" onclick="showPage('doa',this)"><div class="nav-icon">🤲</div>Panduan Doa</a>
+    <a class="nav-item" onclick="showPage('sholat',this)"><div class="nav-icon">🕌</div>Jadwal Sholat</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Sistem</div>
+    <a class="nav-item" onclick="showPage('pengaturan',this)"><div class="nav-icon">⚙️</div>Pengaturan</a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="admin-profile">
+      <div class="admin-avatar">A</div>
+      <div class="admin-info"><h4>Admin Jannati</h4><span>Super Administrator</span></div>
+      <span style="color:rgba(255,255,255,.3);font-size:15px;cursor:pointer;" onclick="doLogout()">⏻</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main" id="mainArea" style="display:none">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-search"><span>🔍</span><input type="text" placeholder="Cari..."></div>
+    <div class="topbar-icon-btn">🔔<div class="notif-dot"></div></div>
+    <div class="topbar-icon-btn">💬</div>
+    <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;font-weight:700;cursor:pointer;">A</div>
+  </div>
+
+  <div class="content">
+
+  <!-- ══════════════════ DASHBOARD ══════════════════ -->
+  <div class="page active" id="pg-dashboard">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Dashboard</span></div>
+        <h1>Dashboard Overview</h1>
+        <p>Selamat datang kembali! Ringkasan aktivitas Jannati Travel hari ini.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline">📅 Bulan Ini</button>
+        <button class="btn btn-primary" onclick="openModal('modal-daftar-jamaah')">+ Jamaah Baru</button>
+      </div>
+    </div>
+
+    <!-- STATS ROW 1 — UTAMA -->
+    <div class="stats-row-5">
+      <div class="stat-card green">
+        <div class="stat-top"><div class="stat-icon">🤝</div><div class="stat-trend up">↑ 8%</div></div>
+        <div class="stat-num">42</div><div class="stat-label">Total Agen Aktif</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-top"><div class="stat-icon">👥</div><div class="stat-trend up">↑ 12%</div></div>
+        <div class="stat-num">392</div><div class="stat-label">Total Jamaah</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-top"><div class="stat-icon">💰</div><div class="stat-trend up">↑ 18%</div></div>
+        <div class="stat-num">Rp 148 Jt</div><div class="stat-label">Total Ujroh</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-top"><div class="stat-icon">🕋</div><div class="stat-trend up">↑ 5%</div></div>
+        <div class="stat-num">247</div><div class="stat-label">Jamaah Umroh</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-top"><div class="stat-icon">📋</div><div class="stat-trend up">↑ 24%</div></div>
+        <div class="stat-num">18</div><div class="stat-label">Pendaftaran Baru</div>
+      </div>
+    </div>
+
+    <!-- BANNER QUICK + PRODUK RINGKAS -->
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Statistik Pendaftaran</div><div class="card-sub">6 bulan terakhir</div></div>
+          <div style="display:flex;gap:6px"><span class="badge badge-green">● Umroh</span><span class="badge badge-gold">● Haji</span></div>
+        </div>
+        <div class="card-body">
+          <div class="chart-bars">
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:60%"></div><div class="chart-label">Agu</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:45%"></div><div class="chart-label">Sep</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:78%"></div><div class="chart-label">Okt</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:55%"></div><div class="chart-label">Nov</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:92%"></div><div class="chart-label">Des</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar" style="height:80%"></div><div class="chart-label">Jan</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:38%"></div><div class="chart-label">Agu</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:28%"></div><div class="chart-label">Sep</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:52%"></div><div class="chart-label">Okt</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:34%"></div><div class="chart-label">Nov</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:68%"></div><div class="chart-label">Des</div></div>
+            <div class="chart-bar-wrap"><div class="chart-bar gold" style="height:58%"></div><div class="chart-label">Jan</div></div>
+          </div>
+          <div style="margin-top:20px">
+            <div class="progress-item"><div class="progress-header"><span class="progress-name">Umroh Reguler</span><span class="progress-val">68%</span></div><div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-name">Haji Plus ONH+</span><span class="progress-val">42%</span></div><div class="progress-bar"><div class="progress-fill" style="width:42%;background:linear-gradient(90deg,var(--gold-dark),var(--gold))"></div></div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-name">Halal Tour</span><span class="progress-val">55%</span></div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:linear-gradient(90deg,#1D4ED8,#3B82F6)"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <!-- Ujroh Summary -->
+        <div class="ujroh-summary">
+          <div class="ujroh-label">Total Ujroh Terkumpul</div>
+          <div class="ujroh-num">Rp 148.500.000</div>
+          <div class="ujroh-breakdown">
+            <div class="ujroh-item"><div class="val">Rp 92 Jt</div><div class="lbl">Umroh</div></div>
+            <div class="ujroh-item"><div class="val">Rp 56 Jt</div><div class="lbl">Haji &amp; Tour</div></div>
+          </div>
+        </div>
+        <!-- Agen Stats -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header"><div class="card-title">Distribusi Agen</div></div>
+          <div class="card-body" style="padding:14px 16px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--gold-light);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:8px"><span>👑</span><span style="font-size:12px;font-weight:600">Super Agen</span></div>
+                <span style="font-size:18px;font-weight:800;color:var(--gold-dark)">8</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--emerald-pale);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:8px"><span>🤝</span><span style="font-size:12px;font-weight:600">Agen</span></div>
+                <span style="font-size:18px;font-weight:800;color:var(--emerald)">22</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--gray-100);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:8px"><span>🌱</span><span style="font-size:12px;font-weight:600">Sub Agen</span></div>
+                <span style="font-size:18px;font-weight:800;color:var(--gray-600)">12</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AKTIVITAS + AGEN TERBARU -->
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Aktivitas Terbaru</div></div>
+        <div class="card-body" style="padding:12px 16px">
+          <div class="activity-list">
+            <div class="activity-item"><div class="activity-dot" style="background:#DCFCE7">🕋</div><div class="activity-content"><div class="activity-text"><strong>Siti Rahmawati</strong> mendaftar Umroh Feb 2025</div><div class="activity-time">2 menit lalu</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:var(--gold-light)">🤝</div><div class="activity-content"><div class="activity-text">Agen baru <strong>Budi Santoso</strong> didaftarkan oleh Agen Ahmad</div><div class="activity-time">18 menit lalu</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#DBEAFE">💰</div><div class="activity-content"><div class="activity-text">Ujroh <strong>Rp 2.500.000</strong> tercatat untuk Agen Fatimah</div><div class="activity-time">1 jam lalu</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#FEF3C7">⭐</div><div class="activity-content"><div class="activity-text">Testimoni baru dari <strong>Ahmad Fauzi</strong> menunggu review</div><div class="activity-time">2 jam lalu</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#F5F3FF">✈️</div><div class="activity-content"><div class="activity-text">Keberangkatan <strong>Umroh Grup 12</strong> terkonfirmasi 15 Feb</div><div class="activity-time">4 jam lalu</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Top Agen Bulan Ini</div><button class="btn btn-outline btn-sm" onclick="showPage('afiliasi',document.querySelector('[onclick*=afiliasi]'))">Lihat Semua</button></div>
+        <div class="card-body" style="padding:12px 16px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray-50);border-radius:8px">
+              <div style="width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white">1</div>
+              <div class="admin-avatar" style="width:32px;height:32px;font-size:11px">FA</div>
+              <div style="flex:1"><div style="font-size:12.5px;font-weight:700">Fatimah Azzahra</div><div style="font-size:10px;color:var(--gray-400)">Super Agen • 14 jamaah</div></div>
+              <span style="font-weight:800;color:var(--gold-dark);font-size:13px">Rp 28 Jt</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray-50);border-radius:8px">
+              <div style="width:28px;height:28px;background:var(--gray-400);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white">2</div>
+              <div class="admin-avatar" style="width:32px;height:32px;font-size:11px">AS</div>
+              <div style="flex:1"><div style="font-size:12.5px;font-weight:700">Ahmad Santoso</div><div style="font-size:10px;color:var(--gray-400)">Agen • 11 jamaah</div></div>
+              <span style="font-weight:800;color:var(--gold-dark);font-size:13px">Rp 22 Jt</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray-50);border-radius:8px">
+              <div style="width:28px;height:28px;background:var(--gold-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--gold-dark)">3</div>
+              <div class="admin-avatar" style="width:32px;height:32px;font-size:11px">NR</div>
+              <div style="flex:1"><div style="font-size:12.5px;font-weight:700">Nur Rahmad</div><div style="font-size:10px;color:var(--gray-400)">Agen • 9 jamaah</div></div>
+              <span style="font-weight:800;color:var(--gold-dark);font-size:13px">Rp 18 Jt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ AFILIASI ══════════════════ -->
+  <div class="page" id="pg-afiliasi">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Manajemen Afiliasi</span></div>
+        <h1>Manajemen Afiliasi</h1>
+        <p>Daftarkan agen baru dan kelola jaringan keagenan Jannati Travel.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-daftar-agen')">+ Daftarkan Agen Baru</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card green"><div class="stat-top"><div class="stat-icon">👑</div><div class="stat-trend up">↑ 2</div></div><div class="stat-num">8</div><div class="stat-label">Super Agen</div></div>
+      <div class="stat-card gold"><div class="stat-top"><div class="stat-icon">🤝</div><div class="stat-trend up">↑ 5</div></div><div class="stat-num">22</div><div class="stat-label">Agen</div></div>
+      <div class="stat-card blue"><div class="stat-top"><div class="stat-icon">🌱</div><div class="stat-trend up">↑ 8</div></div><div class="stat-num">12</div><div class="stat-label">Sub Agen</div></div>
+      <div class="stat-card purple"><div class="stat-top"><div class="stat-icon">👥</div><div class="stat-trend up">↑ 12%</div></div><div class="stat-num">42</div><div class="stat-label">Total Agen Aktif</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setTab(this)">Semua Agen</div>
+      <div class="tab" onclick="setTab(this)">👑 Super Agen</div>
+      <div class="tab" onclick="setTab(this)">🤝 Agen</div>
+      <div class="tab" onclick="setTab(this)">🌱 Sub Agen</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daftar Agen Terdaftar (42 agen)</div>
+        <div style="display:flex;gap:8px">
+          <input class="form-control" placeholder="🔍 Cari nama agen..." style="width:200px;padding:6px 12px">
+          <button class="btn btn-outline btn-sm" onclick="showToast('Export data agen...')">📥 Export</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode Agen</th><th>Nama Agen</th><th>Level</th><th>Atasan Langsung</th><th>Total Jamaah</th><th>Total Ujroh</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#SA-001</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="admin-avatar" style="width:30px;height:30px;font-size:10px">FA</div><div><div style="font-weight:600">Fatimah Azzahra</div><div style="font-size:10px;color:var(--gray-400)">fatimah@email.com</div></div></div></td>
+              <td><span class="role-super">Super Agen</span></td>
+              <td><span style="font-size:12px;color:var(--gray-400)">— (Pusat)</span></td>
+              <td><span class="badge badge-green">34 jamaah</span></td>
+              <td style="font-weight:700;color:var(--gold-dark)">Rp 85.000.000</td>
+              <td><span class="badge badge-green">Aktif</span></td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs" onclick="showPage('hirarki',document.querySelector('[onclick*=hirarki]'))">🌿 Hirarki</button><button class="btn btn-outline btn-xs" onclick="showToast('Detail agen dibuka')">Detail</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#AG-001</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="admin-avatar" style="width:30px;height:30px;font-size:10px">AS</div><div><div style="font-weight:600">Ahmad Santoso</div><div style="font-size:10px;color:var(--gray-400)">ahmad.s@email.com</div></div></div></td>
+              <td><span class="role-agen">Agen</span></td>
+              <td><span style="font-size:12px">Fatimah Azzahra</span></td>
+              <td><span class="badge badge-blue">21 jamaah</span></td>
+              <td style="font-weight:700;color:var(--gold-dark)">Rp 52.500.000</td>
+              <td><span class="badge badge-green">Aktif</span></td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs" onclick="showPage('hirarki',document.querySelector('[onclick*=hirarki]'))">🌿 Hirarki</button><button class="btn btn-outline btn-xs">Detail</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#AG-002</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="admin-avatar" style="width:30px;height:30px;font-size:10px">NR</div><div><div style="font-weight:600">Nur Rahmad</div><div style="font-size:10px;color:var(--gray-400)">nur.r@email.com</div></div></div></td>
+              <td><span class="role-agen">Agen</span></td>
+              <td><span style="font-size:12px">Fatimah Azzahra</span></td>
+              <td><span class="badge badge-blue">18 jamaah</span></td>
+              <td style="font-weight:700;color:var(--gold-dark)">Rp 45.000.000</td>
+              <td><span class="badge badge-green">Aktif</span></td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">🌿 Hirarki</button><button class="btn btn-outline btn-xs">Detail</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#SB-001</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="admin-avatar" style="width:30px;height:30px;font-size:10px">BS</div><div><div style="font-weight:600">Budi Santoso</div><div style="font-size:10px;color:var(--gray-400)">budi.s@email.com</div></div></div></td>
+              <td><span class="role-subagen">Sub Agen</span></td>
+              <td><span style="font-size:12px">Ahmad Santoso</span></td>
+              <td><span class="badge badge-gray">7 jamaah</span></td>
+              <td style="font-weight:700;color:var(--gold-dark)">Rp 17.500.000</td>
+              <td><span class="badge badge-orange">Baru</span></td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">🌿 Hirarki</button><button class="btn btn-outline btn-xs">Detail</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ HIRARKI ══════════════════ -->
+  <div class="page" id="pg-hirarki">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Hirarki Keagenan</span></div>
+        <h1>Hirarki Keagenan</h1>
+        <p>Visualisasi struktur jaringan agen Jannati Travel secara berjenjang.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <select class="form-control" style="width:200px;padding:7px 12px"><option>Tampilkan Semua</option><option>SA-001 Fatimah Azzahra</option><option>SA-002 Ridwan Hakim</option></select>
+        <button class="btn btn-outline">🔍 Filter</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🌿 Pohon Hirarki Agen</div></div>
+        <div class="card-body">
+          <div class="tree">
+            <!-- ROOT: PUSAT -->
+            <div class="tree-node tree-root" style="margin-bottom:10px">
+              <div class="tree-item level-0">
+                <div class="tree-avatar gold-av" style="width:32px;height:32px;font-size:13px">🏢</div>
+                <div class="tree-info"><div class="tree-name">Jannati Tour &amp; Travel (Pusat)</div><div class="tree-meta">Admin Pusat • Semua wilayah</div></div>
+                <span class="badge badge-gold">Pusat</span>
+              </div>
+              <div class="tree-children">
+                <!-- SUPER AGEN -->
+                <div class="tree-node">
+                  <div class="tree-item level-0">
+                    <div class="tree-avatar gold-av">FA</div>
+                    <div class="tree-info"><div class="tree-name">Fatimah Azzahra</div><div class="tree-meta">#SA-001 • 34 jamaah • Rp 85 Jt</div></div>
+                    <span class="role-super">Super Agen</span>
+                  </div>
+                  <div class="tree-children">
+                    <div class="tree-node">
+                      <div class="tree-item level-1">
+                        <div class="tree-avatar">AS</div>
+                        <div class="tree-info"><div class="tree-name">Ahmad Santoso</div><div class="tree-meta">#AG-001 • 21 jamaah • Rp 52 Jt</div></div>
+                        <span class="role-agen">Agen</span>
+                      </div>
+                      <div class="tree-children">
+                        <div class="tree-node">
+                          <div class="tree-item">
+                            <div class="tree-avatar" style="background:linear-gradient(135deg,var(--gray-400),var(--gray-600))">BS</div>
+                            <div class="tree-info"><div class="tree-name">Budi Santoso</div><div class="tree-meta">#SB-001 • 7 jamaah</div></div>
+                            <span class="role-subagen">Sub Agen</span>
+                          </div>
+                        </div>
+                        <div class="tree-node">
+                          <div class="tree-item">
+                            <div class="tree-avatar" style="background:linear-gradient(135deg,var(--gray-400),var(--gray-600))">DM</div>
+                            <div class="tree-info"><div class="tree-name">Dian Mayasari</div><div class="tree-meta">#SB-002 • 5 jamaah</div></div>
+                            <span class="role-subagen">Sub Agen</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tree-node">
+                      <div class="tree-item level-1">
+                        <div class="tree-avatar">NR</div>
+                        <div class="tree-info"><div class="tree-name">Nur Rahmad</div><div class="tree-meta">#AG-002 • 18 jamaah • Rp 45 Jt</div></div>
+                        <span class="role-agen">Agen</span>
+                      </div>
+                      <div class="tree-children">
+                        <div class="tree-node">
+                          <div class="tree-item">
+                            <div class="tree-avatar" style="background:linear-gradient(135deg,var(--gray-400),var(--gray-600))">HW</div>
+                            <div class="tree-info"><div class="tree-name">Hendra Wijaya</div><div class="tree-meta">#SB-003 • 4 jamaah</div></div>
+                            <span class="role-subagen">Sub Agen</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tree-node">
+                  <div class="tree-item level-0">
+                    <div class="tree-avatar gold-av">RH</div>
+                    <div class="tree-info"><div class="tree-name">Ridwan Hakim</div><div class="tree-meta">#SA-002 • 28 jamaah • Rp 70 Jt</div></div>
+                    <span class="role-super">Super Agen</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header"><div class="card-title">📊 Statistik Hirarki</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--gold-light);border-radius:8px"><span style="font-size:12px;font-weight:600">Kedalaman Hirarki</span><span style="font-weight:800;color:var(--gold-dark)">3 Level</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--emerald-pale);border-radius:8px"><span style="font-size:12px;font-weight:600">Cabang Terluas</span><span style="font-weight:800;color:var(--emerald)">Fatimah (8 bawahan)</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--gray-50);border-radius:8px"><span style="font-size:12px;font-weight:600">Ujroh Terbesar</span><span style="font-weight:800;color:var(--gray-800)">SA-001 • Rp 85 Jt</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header"><div class="card-title">🔗 Level Komisi</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--gold-light);border-radius:8px;background:var(--gold-light)"><span style="font-size:12px;font-weight:600">👑 Super Agen (L1)</span><span style="font-weight:800;color:var(--gold-dark)">5% Ujroh</span></div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid rgba(61,139,106,.2);border-radius:8px;background:var(--emerald-pale)"><span style="font-size:12px;font-weight:600">🤝 Agen (L2)</span><span style="font-weight:800;color:var(--emerald)">3% Ujroh</span></div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;background:var(--gray-50)"><span style="font-size:12px;font-weight:600">🌱 Sub Agen (L3)</span><span style="font-weight:800;color:var(--gray-600)">1.5% Ujroh</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ JAMAAH ══════════════════ -->
+  <div class="page" id="pg-jamaah">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Manajemen Jamaah</span></div>
+        <h1>Manajemen Jamaah</h1>
+        <p>Daftarkan jamaah baru dan kelola data seluruh jamaah Jannati Travel.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="showToast('Export data jamaah...')">📥 Export Excel</button>
+        <button class="btn btn-primary" onclick="openModal('modal-daftar-jamaah')">+ Daftarkan Jamaah</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card green"><div class="stat-top"><div class="stat-icon">👥</div><div class="stat-trend up">↑ 12%</div></div><div class="stat-num">392</div><div class="stat-label">Total Jamaah</div></div>
+      <div class="stat-card gold"><div class="stat-top"><div class="stat-icon">🕋</div><div class="stat-trend up">↑ 5%</div></div><div class="stat-num">247</div><div class="stat-label">Jamaah Umroh</div></div>
+      <div class="stat-card blue"><div class="stat-top"><div class="stat-icon">🌙</div></div><div class="stat-num">89</div><div class="stat-label">Jamaah Haji</div></div>
+      <div class="stat-card purple"><div class="stat-top"><div class="stat-icon">✈️</div></div><div class="stat-num">56</div><div class="stat-label">Jamaah Tour</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daftar Jamaah Terdaftar</div>
+        <div style="display:flex;gap:8px">
+          <input class="form-control" placeholder="🔍 Cari nama / no. ID..." style="width:210px;padding:6px 12px">
+          <select class="form-control" style="width:150px;padding:6px 12px"><option>Semua Paket</option><option>Umroh</option><option>Haji</option><option>Halal Tour</option></select>
+          <select class="form-control" style="width:150px;padding:6px 12px"><option>Semua Agen</option><option>Fatimah Azzahra</option><option>Ahmad Santoso</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No. ID</th><th>Nama Jamaah</th><th>Kontak</th><th>Paket</th><th>Agen</th><th>Status</th><th>Keberangkatan</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#JMH-001</td>
+              <td><div style="font-weight:600">Hj. Siti Rahmawati</div><div style="font-size:10px;color:var(--gray-400)">Surabaya, Jawa Timur</div></td>
+              <td><div style="font-size:12px">081234567890</div><div style="font-size:10px;color:var(--gray-400)">siti@email.com</div></td>
+              <td><span class="badge badge-green">Umroh Reguler</span></td>
+              <td><span style="font-size:12px">Fatimah A.</span></td>
+              <td><span class="badge badge-blue">Konfirmasi</span></td>
+              <td style="font-size:12px">15 Feb 2025</td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs" onclick="showToast('Detail jamaah')">Detail</button><button class="btn btn-outline btn-xs" onclick="showPage('keberangkatan',document.querySelector('[onclick*=keberangkatan]'))">✈️</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#JMH-002</td>
+              <td><div style="font-weight:600">H. Ahmad Fauzi</div><div style="font-size:10px;color:var(--gray-400)">Bandung, Jawa Barat</div></td>
+              <td><div style="font-size:12px">081298765432</div><div style="font-size:10px;color:var(--gray-400)">ahmad@email.com</div></td>
+              <td><span class="badge badge-gold">Haji Plus</span></td>
+              <td><span style="font-size:12px">Ahmad S.</span></td>
+              <td><span class="badge badge-green">Aktif</span></td>
+              <td style="font-size:12px">Jul 2025</td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">Detail</button><button class="btn btn-outline btn-xs">✈️</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--emerald)">#JMH-003</td>
+              <td><div style="font-weight:600">Farah Maulida</div><div style="font-size:10px;color:var(--gray-400)">Jakarta Selatan</div></td>
+              <td><div style="font-size:12px">081356789012</div><div style="font-size:10px;color:var(--gray-400)">farah@email.com</div></td>
+              <td><span class="badge badge-blue">Halal Tour Turki</span></td>
+              <td><span style="font-size:12px">Nur Rahmad</span></td>
+              <td><span class="badge badge-orange">Menunggu DP</span></td>
+              <td style="font-size:12px">10 Mar 2025</td>
+              <td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">Detail</button><button class="btn btn-danger btn-xs" onclick="showToast('Ingatkan pembayaran dikirim')">💬</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ KEBERANGKATAN ══════════════════ -->
+  <div class="page" id="pg-keberangkatan">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Info Keberangkatan</span></div>
+        <h1>Info Keberangkatan</h1>
+        <p>Jadwal dan informasi lengkap keberangkatan jamaah.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Form keberangkatan baru dibuka')">+ Tambah Jadwal</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="depart-card">
+        <div class="depart-title">Umroh Reguler — Grup 12</div>
+        <div class="depart-date">📅 15 Februari 2025 • 9 Hari</div>
+        <div class="depart-info">
+          <div class="depart-info-item"><label>Maskapai</label><span>Garuda Indonesia</span></div>
+          <div class="depart-info-item"><label>Hotel Mekkah</label><span>Grand Zam-Zam ★★★★★</span></div>
+          <div class="depart-info-item"><label>Hotel Madinah</label><span>Pullman ★★★★★</span></div>
+          <div class="depart-info-item"><label>Jamaah</label><span>34 orang</span></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <span class="badge badge-green" style="background:rgba(255,255,255,.2);color:white">✓ Terkonfirmasi</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:white;border:none;cursor:pointer" onclick="showToast('Detail keberangkatan dibuka')">Detail →</button>
+        </div>
+      </div>
+      <div class="depart-card" style="background:linear-gradient(135deg,#1A3A4A,#0D202B)">
+        <div class="depart-title">Haji ONH Plus 2025</div>
+        <div class="depart-date">📅 10 Juli 2025 • 40 Hari</div>
+        <div class="depart-info">
+          <div class="depart-info-item"><label>Maskapai</label><span>Saudi Airlines</span></div>
+          <div class="depart-info-item"><label>Hotel Mekkah</label><span>Hilton ★★★★★</span></div>
+          <div class="depart-info-item"><label>Hotel Madinah</label><span>Movenpick ★★★★★</span></div>
+          <div class="depart-info-item"><label>Jamaah</label><span>89 orang</span></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <span class="badge" style="background:rgba(255,255,255,.2);color:white">⏳ Persiapan</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:white;border:none;cursor:pointer">Detail →</button>
+        </div>
+      </div>
+      <div class="depart-card" style="background:linear-gradient(135deg,#2B1A4A,#1a0d2b)">
+        <div class="depart-title">Halal Tour Turki 2025</div>
+        <div class="depart-date">📅 10 Maret 2025 • 10 Hari</div>
+        <div class="depart-info">
+          <div class="depart-info-item"><label>Maskapai</label><span>Turkish Airlines</span></div>
+          <div class="depart-info-item"><label>Hotel Istanbul</label><span>Four Seasons ★★★★★</span></div>
+          <div class="depart-info-item"><label>Destinasi</label><span>Istanbul + Cappadocia</span></div>
+          <div class="depart-info-item"><label>Jamaah</label><span>28 orang</span></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <span class="badge" style="background:rgba(255,255,255,.2);color:white">⏳ Persiapan</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:white;border:none;cursor:pointer">Detail →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Daftar Jamaah per Keberangkatan</div>
+        <select class="form-control" style="width:220px;padding:6px 12px"><option>Umroh Reguler Grup 12</option><option>Haji ONH+ 2025</option><option>Halal Tour Turki</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No.</th><th>Nama Jamaah</th><th>No. Passport</th><th>Masa Berlaku</th><th>Vaksin</th><th>Visa</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><div style="font-weight:600">Hj. Siti Rahmawati</div></td><td style="font-size:12px">B1234567</td><td style="font-size:12px">Jan 2030</td><td><span class="badge badge-green">✓ Lengkap</span></td><td><span class="badge badge-green">✓ Terbit</span></td><td><span class="badge badge-green">Siap</span></td></tr>
+            <tr><td>2</td><td><div style="font-weight:600">Muhammad Ridwan</div></td><td style="font-size:12px">C7654321</td><td style="font-size:12px">Mar 2028</td><td><span class="badge badge-green">✓ Lengkap</span></td><td><span class="badge badge-orange">⏳ Proses</span></td><td><span class="badge badge-orange">Proses</span></td></tr>
+            <tr><td>3</td><td><div style="font-weight:600">Nurul Hidayah</div></td><td style="font-size:12px">A9876543</td><td style="font-size:12px">Aug 2027</td><td><span class="badge badge-red">✗ Kurang</span></td><td><span class="badge badge-gray">Belum</span></td><td><span class="badge badge-red">Perlu Tindakan</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PENDAFTARAN ══════════════════ -->
+  <div class="page" id="pg-pendaftaran">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Pendaftaran</span></div>
+        <h1>Manajemen Pendaftaran</h1>
+        <p>5 pendaftaran baru menunggu konfirmasi admin.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('modal-daftar-jamaah')">+ Input Manual</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card green"><div class="stat-top"><div class="stat-icon">⏳</div></div><div class="stat-num">5</div><div class="stat-label">Menunggu Konfirmasi</div></div>
+      <div class="stat-card gold"><div class="stat-top"><div class="stat-icon">✅</div></div><div class="stat-num">42</div><div class="stat-label">Terkonfirmasi</div></div>
+      <div class="stat-card blue"><div class="stat-top"><div class="stat-icon">💰</div></div><div class="stat-num">28</div><div class="stat-label">Lunas DP</div></div>
+      <div class="stat-card red"><div class="stat-top"><div class="stat-icon">❌</div></div><div class="stat-num">3</div><div class="stat-label">Dibatalkan</div></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Jamaah</th><th>Paket</th><th>Agen</th><th>Tgl Daftar</th><th>Bayar</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700;color:var(--emerald)">#JNT-2501</td><td>Hj. Siti Rahmawati</td><td>Umroh Reguler Feb 2025</td><td>Fatimah A.</td><td style="font-size:12px">12 Jan 2025</td><td><span class="badge badge-gold">DP 50%</span></td><td><span class="badge badge-blue">Konfirmasi</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-primary btn-xs" onclick="showToast('✅ Dikonfirmasi!')">Konfirmasi</button><button class="btn btn-outline btn-xs">Detail</button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--emerald)">#JNT-2502</td><td>H. Ahmad Fauzi</td><td>Haji Plus ONH+ 2025</td><td>Ahmad S.</td><td style="font-size:12px">10 Jan 2025</td><td><span class="badge badge-green">Lunas</span></td><td><span class="badge badge-green">Aktif</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">Detail</button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--emerald)">#JNT-2503</td><td>Farah Maulida</td><td>Halal Tour Turki</td><td>Nur Rahmad</td><td style="font-size:12px">8 Jan 2025</td><td><span class="badge badge-red">Belum</span></td><td><span class="badge badge-orange">Menunggu DP</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs" onclick="showToast('Pengingat WA terkirim')">📱 Ingatkan</button><button class="btn btn-outline btn-xs">Detail</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ BANNER ══════════════════ -->
+  <div class="page" id="pg-banner">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Banner Slider</span></div>
+        <h1>Manajemen Banner</h1>
+        <p>Kelola banner slideshow halaman utama website.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Form banner baru dibuka')">+ Tambah Banner</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Banner Aktif</div><button class="btn btn-outline btn-sm">⏱ Atur Timer</button></div>
+      <div class="card-body">
+        <div class="banner-grid">
+          <div class="banner-item"><div class="banner-preview" style="background:linear-gradient(135deg,#1A4A3A,#0D2B20)"><span class="banner-order">Urutan 1</span><span class="banner-status"><span class="badge badge-green">● Aktif</span></span><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(200,169,110,.4);font-size:40px">🕋</div></div><div class="banner-info"><div class="banner-title-text">Wujudkan Panggilan Baitullah</div><div class="banner-meta-text">Paket Umroh • 3 hari lalu</div><div class="banner-actions"><button class="btn btn-outline btn-xs" onclick="showToast('Edit banner')">✏️ Edit</button><label class="toggle"><input type="checkbox" checked onchange="showToast('Status diperbarui')"><div class="toggle-slider"></div></label><button class="btn btn-danger btn-xs">🗑</button></div></div></div>
+          <div class="banner-item"><div class="banner-preview" style="background:linear-gradient(135deg,#1A3A4A,#0D202B)"><span class="banner-order">Urutan 2</span><span class="banner-status"><span class="badge badge-green">● Aktif</span></span><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(200,169,110,.4);font-size:40px">🌙</div></div><div class="banner-info"><div class="banner-title-text">Perjalanan Haji Mabrur</div><div class="banner-meta-text">Paket Haji • 5 hari lalu</div><div class="banner-actions"><button class="btn btn-outline btn-xs" onclick="showToast('Edit banner')">✏️ Edit</button><label class="toggle"><input type="checkbox" checked onchange="showToast('Status diperbarui')"><div class="toggle-slider"></div></label><button class="btn btn-danger btn-xs">🗑</button></div></div></div>
+          <div class="banner-item"><div class="banner-preview" style="background:linear-gradient(135deg,#2B1A4A,#1a0d2b)"><span class="banner-order">Urutan 3</span><span class="banner-status"><span class="badge badge-orange">● Draft</span></span><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(200,169,110,.4);font-size:40px">✈️</div></div><div class="banner-info"><div class="banner-title-text">Halal Tour Internasional</div><div class="banner-meta-text">Halal Tour • Draft</div><div class="banner-actions"><button class="btn btn-primary btn-xs" onclick="showToast('Banner dipublikasikan!')">Publish</button><button class="btn btn-outline btn-xs" onclick="showToast('Edit banner')">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Upload Banner Baru</div></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div>
+            <div class="form-group"><label class="form-label">Judul Banner</label><input class="form-control" placeholder="Masukkan judul banner..."></div>
+            <div class="form-group"><label class="form-label">Sub Teks</label><textarea class="form-control" rows="2" placeholder="Deskripsi singkat..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Label CTA</label><input class="form-control" placeholder="Daftar Sekarang"></div>
+              <div class="form-group"><label class="form-label">Link Tujuan</label><input class="form-control" placeholder="/produk/umroh"></div>
+            </div>
+          </div>
+          <div>
+            <div class="form-group"><label class="form-label">Gambar Banner (1920×1080 px)</label><div class="upload-zone" onclick="showToast('Dialog upload dibuka')"><div class="upload-icon">🖼️</div><div class="upload-text"><strong>Klik untuk upload</strong> atau drag &amp; drop<br>PNG, JPG maks. 5MB</div></div></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary" style="flex:1" onclick="showToast('✅ Banner disimpan!')">Simpan Banner</button><button class="btn btn-outline">Reset</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PRODUK ══════════════════ -->
+  <div class="page" id="pg-produk">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb">Jannati Admin <span>/ Produk</span></div>
+        <h1>Manajemen Produk</h1>
+        <p>Kelola semua paket Jannati Travel.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Form produk baru dibuka')">+ Tambah Produk</button>
+    </div>
+    <div class="tabs"><div class="tab active" onclick="setTab(this)">Semua</div><div class="tab" onclick="setTab(this)">🕋 Umroh</div><div class="tab" onclick="setTab(this)">🌙 Haji</div><div class="tab" onclick="setTab(this)">✈️ Halal Tour</div><div class="tab" onclick="setTab(this)">🛍️ Toko Jannah</div></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama Paket</th><th>Kategori</th><th>Harga</th><th>Kuota</th><th>Terisi</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td><div style="font-weight:700">Umroh Reguler 2025</div><div style="font-size:10px;color:var(--gray-400)">9 hari • Bintang 4</div></td><td><span class="badge badge-green">Umroh</span></td><td style="font-weight:700">Rp 28.500.000</td><td>45</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:75%"></div></div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">34/45</div></td><td><span class="badge badge-green">Aktif</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></td></tr>
+            <tr><td><div style="font-weight:700">Haji ONH Plus 2025</div><div style="font-size:10px;color:var(--gray-400)">40 hari • Full layanan</div></td><td><span class="badge badge-gold">Haji</span></td><td style="font-weight:700">Rp 185.000.000</td><td>100</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:89%;background:linear-gradient(90deg,var(--gold-dark),var(--gold))"></div></div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">89/100</div></td><td><span class="badge badge-orange">Hampir Penuh</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></td></tr>
+            <tr><td><div style="font-weight:700">Halal Tour Turki 2025</div><div style="font-size:10px;color:var(--gray-400)">10 hari • Istanbul</div></td><td><span class="badge badge-blue">Halal Tour</span></td><td style="font-weight:700">Rp 35.000.000</td><td>30</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#1D4ED8,#3B82F6)"></div></div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">18/30</div></td><td><span class="badge badge-green">Aktif</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGES: gallery, artikel, testimoni, doa, sholat, pengaturan ══════════════════ -->
+  <div class="page" id="pg-gallery">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Gallery</span></div><h1>Manajemen Gallery</h1><p>Upload dan kelola foto perjalanan jamaah.</p></div><button class="btn btn-primary" onclick="showToast('Dialog upload dibuka')">📷 Upload Foto</button></div>
+    <div class="card"><div class="card-header"><div class="card-title">Foto Gallery (24 foto)</div></div><div class="card-body"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+    <div style="aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--gray-200);background:linear-gradient(135deg,var(--emerald),var(--emerald-mid));position:relative;cursor:pointer" onmouseover="this.querySelector('.ov').style.opacity=1" onmouseout="this.querySelector('.ov').style.opacity=0"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px">🕋</div><div class="ov" style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transition:.2s"><button class="btn btn-outline btn-xs" style="background:white" onclick="showToast('Edit foto')">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+    <div style="aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--gray-200);background:linear-gradient(135deg,#1A3A4A,#0D202B);position:relative;cursor:pointer" onmouseover="this.querySelector('.ov').style.opacity=1" onmouseout="this.querySelector('.ov').style.opacity=0"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px">🌙</div><div class="ov" style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transition:.2s"><button class="btn btn-outline btn-xs" style="background:white">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+    <div style="aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--gray-200);background:linear-gradient(135deg,#2B1A4A,#1a0d2b);position:relative;cursor:pointer" onmouseover="this.querySelector('.ov').style.opacity=1" onmouseout="this.querySelector('.ov').style.opacity=0"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px">✈️</div><div class="ov" style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transition:.2s"><button class="btn btn-outline btn-xs" style="background:white">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+    <div style="aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--gray-200);background:linear-gradient(135deg,var(--gold-dark),var(--gold));position:relative;cursor:pointer" onmouseover="this.querySelector('.ov').style.opacity=1" onmouseout="this.querySelector('.ov').style.opacity=0"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px">🌿</div><div class="ov" style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transition:.2s"><button class="btn btn-outline btn-xs" style="background:white">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+    <div style="aspect-ratio:1;border-radius:8px;border:2px dashed var(--gray-200);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--gray-50)" onclick="showToast('Upload foto baru')"><div style="text-align:center;color:var(--gray-400)"><div style="font-size:24px;margin-bottom:4px">+</div><div style="font-size:11px">Tambah</div></div></div>
+    </div></div></div>
+  </div>
+
+  <div class="page" id="pg-artikel">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Artikel</span></div><h1>Manajemen Artikel</h1></div><button class="btn btn-primary" onclick="showToast('Editor artikel dibuka')">✍️ Tulis Artikel</button></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>Judul Artikel</th><th>Kategori</th><th>Penulis</th><th>Tanggal</th><th>Status</th><th>Views</th><th>Aksi</th></tr></thead><tbody>
+    <tr><td style="max-width:260px"><div style="font-weight:600">10 Persiapan Wajib Sebelum Berangkat Umroh</div></td><td><span class="badge badge-green">Panduan Umroh</span></td><td>Admin</td><td style="font-size:12px">12 Jan 2025</td><td><span class="badge badge-green">Publish</span></td><td>1.234</td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></td></tr>
+    <tr><td style="max-width:260px"><div style="font-weight:600">Memahami Rukun dan Wajib Haji</div></td><td><span class="badge badge-gold">Fiqih Haji</span></td><td>Ust. Ahmad</td><td style="font-size:12px">8 Jan 2025</td><td><span class="badge badge-green">Publish</span></td><td>892</td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></td></tr>
+    <tr><td style="max-width:260px"><div style="font-weight:600">Destinasi Wisata Halal Terbaik di Eropa 2025</div></td><td><span class="badge badge-blue">Halal Tour</span></td><td>Admin</td><td style="font-size:12px">3 Jan 2025</td><td><span class="badge badge-orange">Draft</span></td><td>—</td><td><div style="display:flex;gap:5px"><button class="btn btn-primary btn-xs" onclick="showToast('Dipublikasikan!')">Publish</button><button class="btn btn-outline btn-xs">✏️</button></div></td></tr>
+    </tbody></table></div></div>
+  </div>
+
+  <div class="page" id="pg-testimoni">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Testimoni</span></div><h1>Manajemen Testimoni</h1></div></div>
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">⏳ Menunggu Persetujuan (2)</div></div><div class="card-body">
+        <div style="border:1px solid var(--gray-200);border-radius:10px;padding:14px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="admin-avatar" style="width:32px;height:32px;font-size:11px">M</div><div><div style="font-weight:700;font-size:12px">Muhammad Ridwan</div><div style="font-size:10px;color:var(--gray-400)">Umroh Jan 2025 ★★★★★</div></div></div><p style="font-size:12px;color:var(--gray-600);font-style:italic;line-height:1.7;margin-bottom:10px">"Alhamdulillah pelayanan sangat memuaskan. Ustadz pembimbing luar biasa!"</p><div style="display:flex;gap:6px"><button class="btn btn-primary btn-xs" onclick="showToast('✅ Testimoni disetujui!')">✓ Setujui</button><button class="btn btn-danger btn-xs">✗ Tolak</button></div></div>
+        <div style="border:1px solid var(--gray-200);border-radius:10px;padding:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="admin-avatar" style="width:32px;height:32px;font-size:11px">N</div><div><div style="font-weight:700;font-size:12px">Nurul Hidayah</div><div style="font-size:10px;color:var(--gray-400)">Haji Plus 2024 ★★★★☆</div></div></div><p style="font-size:12px;color:var(--gray-600);font-style:italic;line-height:1.7;margin-bottom:10px">"Perjalanan haji bersama Jannati sangat berkesan. Hotel dekat Masjidil Haram!"</p><div style="display:flex;gap:6px"><button class="btn btn-primary btn-xs" onclick="showToast('✅ Disetujui!')">✓ Setujui</button><button class="btn btn-danger btn-xs">✗ Tolak</button></div></div>
+      </div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">✅ Sudah Dipublikasikan</div></div><div class="card-body">
+        <div style="border:1px solid #DCFCE7;background:#F0FDF4;border-radius:8px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:700;font-size:12px">Hj. Siti Rahmawati</span><button class="btn btn-danger btn-xs">Sembunyikan</button></div><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Umroh Feb 2024 ★★★★★</div><p style="font-size:11px;color:var(--gray-600);font-style:italic">"Subhanallah, pelayanan Jannati luar biasa..."</p></div>
+        <div style="border:1px solid #DCFCE7;background:#F0FDF4;border-radius:8px;padding:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:700;font-size:12px">H. Ahmad Fauzi</span><button class="btn btn-danger btn-xs">Sembunyikan</button></div><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Haji Plus 2023 ★★★★★</div><p style="font-size:11px;color:var(--gray-600);font-style:italic">"Alhamdulillah, ibadah haji berjalan lancar..."</p></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="page" id="pg-doa">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Panduan Doa</span></div><h1>Manajemen Panduan Doa</h1></div><button class="btn btn-primary" onclick="showToast('Form doa baru dibuka')">+ Tambah Doa</button></div>
+    <div class="card"><div class="card-body">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--gray-200);border-radius:10px;margin-bottom:10px;transition:all .2s" onmouseover="this.style.borderColor='var(--emerald-light)'" onmouseout="this.style.borderColor='var(--gray-200)'"><div style="width:30px;height:30px;background:var(--emerald-pale);color:var(--emerald);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div><div style="flex:1"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px">Doa Ihram (Talbiyah)</div><div style="font-size:15px;color:var(--gold-dark);direction:rtl;margin-bottom:4px">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ</div><div style="font-size:11px;color:var(--gray-400);font-style:italic">Labbaikallahumma labbaik...</div></div><div style="display:flex;gap:6px;align-items:center"><label class="toggle"><input type="checkbox" checked onchange="showToast('Status doa diperbarui')"><div class="toggle-slider"></div></label><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--gray-200);border-radius:10px;margin-bottom:10px"><div style="width:30px;height:30px;background:var(--emerald-pale);color:var(--emerald);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div><div style="flex:1"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px">Doa Melihat Ka'bah</div><div style="font-size:15px;color:var(--gold-dark);direction:rtl;margin-bottom:4px">اَللَّهُمَّ زِدْ هَذَا الْبَيْتَ</div><div style="font-size:11px;color:var(--gray-400);font-style:italic">Allahumma zid haadzal bayta...</div></div><div style="display:flex;gap:6px;align-items:center"><label class="toggle"><input type="checkbox" checked onchange="showToast('Status doa diperbarui')"><div class="toggle-slider"></div></label><button class="btn btn-outline btn-xs">✏️</button><button class="btn btn-danger btn-xs">🗑</button></div></div>
+    </div></div>
+  </div>
+
+  <div class="page" id="pg-sholat">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Jadwal Sholat</span></div><h1>Pengaturan Jadwal Sholat</h1></div></div>
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">Pengaturan Lokasi Default</div></div><div class="card-body"><div class="form-group"><label class="form-label">Kota Default</label><input class="form-control" value="Jakarta"></div><div class="form-group"><label class="form-label">Metode Perhitungan</label><select class="form-control"><option>Kementerian Agama Indonesia</option><option>MWL</option><option>ISNA</option></select></div><button class="btn btn-primary" onclick="showToast('✅ Pengaturan disimpan!')">Simpan</button></div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">Preview Jadwal Hari Ini</div></div><div class="card-body"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--emerald-pale);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Subuh</div><div style="font-size:18px;font-weight:800;color:var(--emerald)">04:42</div></div>
+        <div style="background:var(--gray-50);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Terbit</div><div style="font-size:18px;font-weight:800">05:58</div></div>
+        <div style="background:var(--gold-light);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Dzuhur</div><div style="font-size:18px;font-weight:800;color:var(--gold-dark)">11:57</div></div>
+        <div style="background:var(--gray-50);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Ashar</div><div style="font-size:18px;font-weight:800">15:17</div></div>
+        <div style="background:var(--emerald-pale);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Maghrib</div><div style="font-size:18px;font-weight:800;color:var(--emerald)">17:51</div></div>
+        <div style="background:var(--gray-50);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--gray-400);margin-bottom:4px">Isya</div><div style="font-size:18px;font-weight:800">19:04</div></div>
+      </div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="pg-pengaturan">
+    <div class="page-header"><div class="page-header-left"><div class="breadcrumb">Jannati Admin <span>/ Pengaturan</span></div><h1>Pengaturan Sistem</h1></div></div>
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">Informasi Perusahaan</div></div><div class="card-body"><div class="form-group"><label class="form-label">Nama Perusahaan</label><input class="form-control" value="Jannati Tour &amp; Travel"></div><div class="form-group"><label class="form-label">WhatsApp</label><input class="form-control" value="+62 812 3456 7890"></div><div class="form-group"><label class="form-label">Email</label><input class="form-control" value="info@jannatitravel.co.id"></div><div class="form-group"><label class="form-label">Alamat</label><textarea class="form-control" rows="2">Jl. Raya Islamiyah No. 88, Jakarta Selatan</textarea></div><button class="btn btn-primary" onclick="showToast('✅ Disimpan!')">Simpan</button></div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-header"><div class="card-title">Pengaturan Fitur</div></div><div class="card-body"><div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:8px"><div><div style="font-weight:600;font-size:12.5px">Banner Slider</div><div style="font-size:11px;color:var(--gray-400)">Tampilkan banner di homepage</div></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Setting diperbarui')"><div class="toggle-slider"></div></label></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:8px"><div><div style="font-weight:600;font-size:12.5px">Sistem Afiliasi</div><div style="font-size:11px;color:var(--gray-400)">Aktifkan program komisi agen</div></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Setting diperbarui')"><div class="toggle-slider"></div></label></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:8px"><div><div style="font-weight:600;font-size:12.5px">Notifikasi WhatsApp</div><div style="font-size:11px;color:var(--gray-400)">Kirim notif otomatis via WA</div></div><label class="toggle"><input type="checkbox" checked onchange="showToast('Setting diperbarui')"><div class="toggle-slider"></div></label></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:8px"><div><div style="font-weight:600;font-size:12.5px">Mode Maintenance</div><div style="font-size:11px;color:var(--gray-400)">Tampilkan halaman maintenance</div></div><label class="toggle"><input type="checkbox" onchange="showToast('⚠️ Maintenance diaktifkan!')"><div class="toggle-slider"></div></label></div>
+      </div></div></div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════════════ MODAL: DAFTAR AGEN BARU ══════════════════ -->
+<div class="modal-overlay" id="modal-daftar-agen">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🤝 Daftarkan Agen Baru</div><button class="modal-close" onclick="closeModal('modal-daftar-agen')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" placeholder="Nama agen..."></div><div class="form-group"><label class="form-label">No. HP / WhatsApp</label><input class="form-control" placeholder="08xx-xxxx-xxxx"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Email</label><input class="form-control" placeholder="email@domain.com"></div><div class="form-group"><label class="form-label">Level Keagenan</label><select class="form-control"><option>Sub Agen</option><option>Agen</option><option>Super Agen</option></select></div></div>
+      <div class="form-group"><label class="form-label">Atasan Langsung (Agen Induk)</label><select class="form-control"><option>— Langsung di bawah Pusat —</option><option>SA-001 Fatimah Azzahra (Super Agen)</option><option>SA-002 Ridwan Hakim (Super Agen)</option><option>AG-001 Ahmad Santoso (Agen)</option><option>AG-002 Nur Rahmad (Agen)</option></select></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Kota / Domisili</label><input class="form-control" placeholder="Kota domisili..."></div><div class="form-group"><label class="form-label">No. Rekening Bank</label><input class="form-control" placeholder="Bank — No. Rekening"></div></div>
+      <div class="form-group"><label class="form-label">Catatan Khusus</label><textarea class="form-control" rows="2" placeholder="Catatan tambahan..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-daftar-agen')">Batal</button><button class="btn btn-primary" onclick="showToast('✅ Agen baru berhasil didaftarkan!');closeModal('modal-daftar-agen')">Daftarkan Agen</button></div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODAL: DAFTAR JAMAAH BARU ══════════════════ -->
+<div class="modal-overlay" id="modal-daftar-jamaah">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">👥 Daftarkan Jamaah Baru</div><button class="modal-close" onclick="closeModal('modal-daftar-jamaah')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" placeholder="Nama sesuai KTP..."></div><div class="form-group"><label class="form-label">No. HP / WhatsApp</label><input class="form-control" placeholder="08xx-xxxx-xxxx"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">No. KTP / NIK</label><input class="form-control" placeholder="16 digit NIK..."></div><div class="form-group"><label class="form-label">No. Passport</label><input class="form-control" placeholder="No. Passport..."></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Paket yang Dipilih</label><select class="form-control"><option>Umroh Reguler 2025 — Rp 28.500.000</option><option>Umroh Plus VIP — Rp 45.000.000</option><option>Haji ONH Plus 2025 — Rp 185.000.000</option><option>Halal Tour Turki — Rp 35.000.000</option></select></div><div class="form-group"><label class="form-label">Agen Referral</label><select class="form-control"><option>— Tanpa agen —</option><option>SA-001 Fatimah Azzahra</option><option>AG-001 Ahmad Santoso</option><option>AG-002 Nur Rahmad</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Tanggal Keberangkatan</label><input class="form-control" type="date"></div><div class="form-group"><label class="form-label">Status Pembayaran</label><select class="form-control"><option>Belum Bayar</option><option>DP 25%</option><option>DP 50%</option><option>Lunas</option></select></div></div>
+      <div class="form-group"><label class="form-label">Alamat Lengkap</label><textarea class="form-control" rows="2" placeholder="Alamat domisili jamaah..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-daftar-jamaah')">Batal</button><button class="btn btn-primary" onclick="showToast('✅ Jamaah berhasil didaftarkan!');closeModal('modal-daftar-jamaah')">Daftarkan Jamaah</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ <span id="toastMsg"></span></div>
+
+<script>
+// ── LOGO ──
+const LOGO_B64 = '/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAD6AnEDASIAAhEBAxEB/8QAHQABAAMBAQEBAQEAAAAAAAAAAAYICQcFBAIDAf/EAFsQAAEDAwIDBAIKDQcHCwUBAAEAAgMEBQYHEQgSIRMxQVEiYQkUMjdCcXWBkbMVFyM4UldicpKhsrTRGHR2gpWxwTZWY4ST0tMWJDM1Q1NVg5SiwyU0VHPC8P/EABcBAQEBAQAAAAAAAAAAAAAAAAACAQP/xAAeEQEBAQEBAQEBAQEBAAAAAAAAARECEjEhUUEyIv/aAAwDAQACEQMRAD8ApkiIgIiICIiAiIgIiICIpXkmAZJjuEWPLbzQyUlFfJJW0LXtIc5jA087vwQ7m9Hfq4Anu2JCKIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgtLwaaBUmXMg1DzCKOeyRTOFvoHdRVSMdsXyf6NrgRy/CIO/QbOuRqBhePZ1idTjGRUDKm3zt6Aei+Fw9y+M/BcPA/MdwSFRrhJ1/k06rGYnlEjpcUqpS5koHM63yOPV4A6mMnq5vh3jxBudqpqjimnmDf8q7rXR1EE7AbfDTyBz65xG7RH4EEEEu7gOvlvczHTnMZ0a86Y3PSjPJccr52VdPJGKmhqmjbtoC4gEj4LgWkEeY6dCFAFLtW9Qb/AKmZnU5NkEje1eOzp4I/+jpoQSWxt9Q3J37yST4qIqHOiIiAi6zws6Xzanan0lLU05fYbY5tXdnkHlMYPow7+chHL378oeR7lQ/V+3Uto1Yy610NPHTUlJe6yGCGMbNjjbM8NaB5AABG4iyIiMEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB6GOWS65HfKSyWShmrrjWSCOCCIbue4/3Ad5J6AAk9FZjX7QHMLHotjl2fXzZBcLFA6K5xxkllHTcreRsDPwGHnL3bczi7mOwbsOjex+4xhken0+VURgq8plnkp697iDJRsDvQjaPgtc0B2/widt/R2FoHAOaWuAII2IPirk/Fzn8Y4ou08ZWNYbi+s1TQ4a+GOOWnbPX0cJ3jpKlznczG/g7t5XcvhzeA2A4soRfwUh07wzIM+yukxrGqI1VdUHck9I4WDbmkkd8Fg36n4gNyQDJNFNHcw1WvAp7HS+17ZE8NrLpUNIggHeQD8N+3cwdeo32HVaHaMaVYrpVjptePUxfVThprrhMAZ6p47i4+DRudmjoNz3kknZNVOdfrRDTSy6WYNT45aj285Pa11a5vK+qnI6uI8Gjua3wAHedyc5OIPl+3nnHL3fZ6s+tctVVlFrlL22tObyb775DX7fF7Yeq6b38Q1ERQgREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAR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';
+const LOGO_SRC = 'data:image/jpeg;base64,' + LOGO_B64;
+document.getElementById('loginLogo').src = LOGO_SRC;
+document.getElementById('sidebarLogo').src = LOGO_SRC;
+
+// ── LOGIN / LOGOUT ──
+function doLogin(){
+  document.getElementById('page-login').style.display='none';
+  document.getElementById('mainArea').style.display='flex';
+  showToast('Selamat datang, Admin Jannati! 🌙');
+}
+function doLogout(){
+  document.getElementById('page-login').style.display='flex';
+  document.getElementById('mainArea').style.display='none';
+}
+
+// ── NAVIGATION ──
+const pageNames={dashboard:'Dashboard',afiliasi:'Manajemen Afiliasi',hirarki:'Hirarki Keagenan',jamaah:'Manajemen Jamaah',keberangkatan:'Info Keberangkatan',pendaftaran:'Pendaftaran',banner:'Banner / Slider',produk:'Produk',gallery:'Gallery',artikel:'Artikel',testimoni:'Testimoni',doa:'Panduan Doa',sholat:'Jadwal Sholat',pengaturan:'Pengaturan'};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('pg-'+id);
+  if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbarTitle').textContent=pageNames[id]||id;
+}
+function setTab(el){el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
+
+// ── MODAL ──
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')}));
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
